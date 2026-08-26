@@ -30,7 +30,7 @@ behaves under load and where it earns its keep.
 - [The five algebraic laws](#the-five-algebraic-laws)
 - [How the substrate fits in a real architecture](#how-the-substrate-fits-in-a-real-architecture)
 - [Performance characteristics](#performance-characteristics)
-- [When *not* to use the substrate](#when-not-to-use-the-substrate)
+- [The navigation chart — where the substrate reaches its limit, and how to bridge](#the-navigation-chart--where-the-substrate-reaches-its-limit-and-how-to-bridge)
 - [The full documentation set](#the-full-documentation-set)
 - [The cowboy's maxim](#the-cowboys-maxim)
 
@@ -488,25 +488,61 @@ and link them at the application level. The journal and rollback
 make this safe: each instance is a coherent cell-graph, and a
 multi-instance view is the cowboy's responsibility.
 
-## When *not* to use the substrate
+## The navigation chart — where the substrate reaches its limit, and how to bridge
 
-The substrate is general-purpose but not universal. It's the wrong
-choice when:
+> "I am a symphony played by an orchestra of myself."
+> — *The Great Distribution*
 
-- **You need a relational database.** The substrate is a key-value
-  store with relations. It doesn't have indexes, query planners,
-  or transactions across cells. Use SQLite or Postgres.
+The substrate is the boat. Every other piece of your architecture
+is a haul, a tow, a test. The boat does not row itself; the boat
+does not steer itself. But the boat holds the waterline we found
+by experiment. This section is the **navigation chart**: for each
+limit we have found, the bridge that extends the substrate to cover
+the limit. The full chart — with code sketches, link references,
+and roadmap items — is in **[docs/LAMINAR_BOUNDARIES.md](docs/LAMINAR_BOUNDARIES.md)**.
 
-- **You need a message queue with guarantees.** The substrate
-  journals messages but doesn't guarantee delivery. Use Kafka or
-  NATS.
+The chart is the cowboy's way of finding the shape of the system
+by carving hauls, by testing where the boat holds water. Every
+boundary we have found has a name; every name has a bridge.
 
-- **You need a graph database with traversals.** The substrate
-  stores `LINK`s but doesn't optimize graph queries. Use Neo4j or
-  a property graph DB.
+### At a glance
 
-- **You need sub-millisecond latency at 100K QPS.** The substrate
-  is fast but not that fast. Write a custom C cache.
+| Boundary | Substrate's limit | Today's bridge | Roadmap |
+|---|---|---|---|
+| **Relational queries** | No indexes, no query planner | Hand-rolled index cells | `quilt-sql` (2 weeks) |
+| **Durable message delivery** | Journal is in-memory | [quilt-saddle-bridge](https://github.com/SuperInstance/quilt-saddle-bridge) | `quilt-delivery` (Month 2) |
+| **Graph traversal at scale** | `LINK` is in-memory | Hand-rolled link indices | `quilt-graph` (4 weeks) |
+| **Sub-millisecond cache** | `BIND`/`VIEW` are ~1µs | (none) | `quilt-cache` (1 week) |
+| **Auth and permissions** | All cells are world-accessible | Capability cells | `quilt-auth` (Month 1) |
+| **Real-time pub/sub to 10K** | `LINK` is single-process | [quilt-bus](https://github.com/SuperInstance/quilt-bus) + shards | `quilt-multicast` (Month 3) |
+| **Polyglot persistence** | Journal is C-specific | [quilt-saddle-bridge](https://github.com/SuperInstance/quilt-saddle-bridge) JSONL | `quilt-journal-rockdb` (Month 4) |
+| **Full-text search** | `VIEW` returns exact bytes | (none) | `quilt-search` (3 weeks) |
+| **CRDT collaborative editing** | Cells are last-writer-wins | (none) | `quilt-crdt` (4 weeks) |
+| **AI/LLM streaming** | `EFFECT` is synchronous | [quilt-casting](https://github.com/SuperInstance/quilt-casting) async identities | `quilt-stream` (Month 4) |
+| **Time-series at high cardinality** | `BIND` overwrites | Serialized list cells | `quilt-timeseries` (2 weeks) |
+| **Distributed consensus (Raft)** | No quorum | Manual replication | `quilt-consensus` (Month 3) |
+| **Multi-region replication** | Single host | saddle + replicator loop | `quilt-replicator` (6 weeks) |
+| **WASM sandboxing untrusted code** | `EFFECT` is trusted | [quilt-vm-wasm](https://github.com/SuperInstance/quilt-vm-wasm) | `quilt-wasi-cell` (Month 4) |
+| **Hardware sensors at high frequency** | `TICK` is per-cycle | [quilt-esp32](https://github.com/SuperInstance/quilt-esp32) + DMA | `quilt-sensor-bus` (2 weeks) |
+
+### How to read the chart
+
+You are the cowboy. You have a use case. You read the chart.
+
+- **If your use case is not on the chart**, the substrate is
+  enough. Run it. Don't over-engineer.
+- **If your use case is on the chart**, read the bridge section
+  in [docs/LAMINAR_BOUNDARIES.md](docs/LAMINAR_BOUNDARIES.md).
+  Most bridges have a "now" path (hand-rolled or using an
+  existing Quilt repo) and a "roadmap" path (future work). Pick
+  the "now" path first; the "roadmap" path is for when the use
+  case is mission-critical.
+- **If your use case is a boundary we haven't found yet**, you
+  are the cowboy who finds it. The substrate is the boat; you
+  are the haul. When you hit a new boundary, document it. Add
+  a row to the chart. The chart is the navigation.
+
+### When the substrate is the right choice
 
 The substrate is the right choice when:
 
@@ -518,10 +554,9 @@ The substrate is the right choice when:
   can't run Python.
 - **You need a small, understandable API.** Five verbs. The whole
   substrate is one C file you can read in an afternoon.
-
-If you find yourself wanting "the substrate, but with transactions"
-or "the substrate, but with a query language" — stop. Use a real
-database. The substrate is the floor, not the ceiling.
+- **You need a runtime the cowboy can ride.** The substrate is the
+  cowboy's herd. The cowboy is the substrate's rider. The chart
+  is the cowboy's map.
 
 ## The full documentation set
 
@@ -531,12 +566,18 @@ database. The substrate is the floor, not the ceiling.
 | **[docs/MATHEMATICS.md](docs/MATHEMATICS.md)** | The formal math. The cell monad. The inversive monoid. The 5 laws. The self-evolution theorem. | 20 min |
 | **[docs/GLOSSARY.md](docs/GLOSSARY.md)** | Every term, with cross-references to where it's used in code. | 5 min (skim) |
 | **[docs/CODING-AGENT-GUIDE.md](docs/CODING-AGENT-GUIDE.md)** | The map of the codebase. The 5 design decisions. The 7 questions. How to add a 6th opcode. | 30 min |
+| **[docs/LAMINAR_BOUNDARIES.md](docs/LAMINAR_BOUNDARIES.md)** | The navigation chart. Where the substrate alone isn't enough, and which Quilt repo or roadmap item bridges the gap. 15 boundaries. | 30 min (skim, then refer back) |
 | **[include/substrate.h](include/substrate.h)** | The public C API. Every function has a docstring. | 10 min (skim) |
 | **[include/opcodes.h](include/opcodes.h)** | The 5 opcodes as first-class values. | 10 min (skim) |
 | **[include/evolution.h](include/evolution.h)** | The self-evolving API. | 10 min (skim) |
 | **[include/cell.h](include/cell.h)** | The cell primitive. The only state. | 10 min (skim) |
 | **[include/derive.h](include/derive.h)** | The opcode synthesizer. | 5 min (skim) |
 | **[apps/repl.c](apps/repl.c)** | A 600-line REPL that exercises every API. | 30 min |
+| **[apps/kv.c](apps/kv.c)** | A 30-line key-value store. The minimum useful app. | 5 min |
+| **[apps/bus.c](apps/bus.c)** | A 50-line pub/sub bus. | 5 min |
+| **[apps/config.c](apps/config.c)** | A 70-line versioned config with rollback. | 5 min |
+| **[apps/sixth.c](apps/sixth.c)** | A 50-line 6th-opcode derivation. | 5 min |
+| **[apps/plugins.c](apps/plugins.c)** | A 50-line self-evolving plugin registry. | 5 min |
 | **[demo/index.html](demo/index.html)** | A self-contained browser demo (no build). Open in any browser. | 5 min (try) |
 
 ## The cowboy's maxim
