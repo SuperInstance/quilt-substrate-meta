@@ -608,6 +608,42 @@ priority for IoT.
 
 ---
 
+## 2026-08-26 — boundary #15 partially bridged
+
+On 2026-08-26, a `.qm` rule table was flashed to an ESP32-S3 and
+blinked the LED at 1Hz. The receipt: `Wrote 337440 bytes (164490
+compressed) at 0x0 in 3.2s. Hash of data verified. Hard resetting
+via RTS pin.` Confirmed by the captain at 13:19 AKDT: green blink
+at 1Hz.
+
+Stats:
+- **RAM**: 6.5%
+- **Flash**: 20.4%
+- **Rebuild**: ~2.7s
+- **Serve latency**: 110ns (C vendored) / 3.6µs (WASM)
+- **vs cloud RTT**: 197ms → ~1,800,000x faster than cloud
+
+The seam held: the first spike attempt died with `model-required`
+because the table→model boundary was unconfigured. The failure
+was kept, not hidden. The doctrine is enforced at compile time,
+the seam is enforced at runtime, the equivalence is enforced at
+test time.
+
+The equivalence gate: the C serve path answers identically to
+the Rust `qm-runner` on all 5 fixture signals. Two implementations,
+one truth. Both of them ours. This is the production pattern for
+the 24-door collection.
+
+Read the full milestone:
+[`docs/MILESTONE-2026-08-26.md`](https://github.com/SuperInstance/quilt-esp32/blob/main/docs/MILESTONE-2026-08-26.md)
+and [Paper 186: A $3 Sheet of Tissue](https://github.com/SuperInstance/AI-Writings/blob/master/seed-canon/papers/paper-186.md).
+
+The boundary is *partially* bridged for 1Hz control tasks. For
+1MHz sensors, `quilt-sensor-bus` (the roadmap item above) is
+still needed.
+
+---
+
 ## How to read this chart
 
 You are the cowboy. You have a use case. You read the chart.
