@@ -27,6 +27,10 @@ TEST_SRCS = tests/test_cell.c tests/test_opcodes.c tests/test_evolution.c \
             tests/test_prove.c tests/test_derive.c tests/test_substrate.c
 TEST_BINS = $(TEST_SRCS:.c=)
 
+# The five engineer-guide applications. See apps/README.md.
+APPS = apps/kv apps/bus apps/config apps/sixth apps/plugins
+APP_BINS = $(APPS)
+
 # Default target.
 all: $(LIB)
 
@@ -67,7 +71,27 @@ REPL_BIN = apps/repl
 repl: $(LIB) apps/repl.c
 	$(CC) $(CFLAGS) -o $(REPL_BIN) apps/repl.c $(LIB) $(LDFLAGS)
 
-clean:
-	rm -f $(OBJS) $(LIB) $(TEST_BINS) /tmp/prove_main $(REPL_BIN)
+# The five engineer-guide applications. See README.md and apps/README.md.
+$(APP_BINS): %: %.c $(LIB)
+	$(CC) $(CFLAGS) -o $@ $< $(LIB) $(LDFLAGS)
 
-.PHONY: all test prove repl clean
+apps: $(APP_BINS)
+
+# Run all five applications to verify they work.
+apps-test: apps
+	@echo "=== kv ==="
+	@echo 'set foo bar' | ./apps/kv
+	@echo 'get foo' | ./apps/kv
+	@echo "=== bus ==="
+	./apps/bus > /dev/null && echo "(bus ran without error)"
+	@echo "=== config ==="
+	./apps/config > /dev/null && echo "(config ran without error)"
+	@echo "=== sixth ==="
+	./apps/sixth > /dev/null && echo "(sixth ran without error)"
+	@echo "=== plugins ==="
+	./apps/plugins > /dev/null && echo "(plugins ran without error)"
+
+clean:
+	rm -f $(OBJS) $(LIB) $(TEST_BINS) $(APP_BINS) /tmp/prove_main $(REPL_BIN)
+
+.PHONY: all test prove repl apps apps-test clean

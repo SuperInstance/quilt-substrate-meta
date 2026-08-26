@@ -67,20 +67,47 @@ quilt_err_t substrate_send(const char *name, const quilt_message_t *msg) {
     return opcodes_apply(&m);
 }
 
+/*
+ * substrate_bind — Set a cell's value, creating the cell if it
+ * doesn't exist. The cell is auto-registered with no identity
+ * (a pure value cell). This is the "key-value store" mode:
+ * the cowboy doesn't need to register cells before binding.
+ *
+ * The lower-level `opcodes_apply(msg_bind(...))` requires a
+ * pre-registered cell. Use `substrate_bind` when you want
+ * the substrate to act like a key-value store; use
+ * `opcodes_apply` directly when you want full control.
+ */
 quilt_err_t substrate_bind(const char *name, const quilt_value_t *value) {
     if (!name) return QUILT_ERR_INVALID_ARG;
     quilt_cell_ref_t ref = cell_lookup(name);
-    if (ref == QUILT_CELL_NONE) return QUILT_ERR_NOT_FOUND;
+    if (ref == QUILT_CELL_NONE) {
+        /* Auto-register the cell. */
+        ref = cell_register(name, NULL, NULL);
+        if (ref == QUILT_CELL_NONE) return QUILT_ERR_FULL;
+    }
     quilt_message_t m = msg_bind(ref, value);
     return opcodes_apply(&m);
 }
 
+/*
+ * substrate_link — Record a relation between two cells,
+ * auto-registering the cells if they don't exist. Same
+ * key-value-store convenience as substrate_bind.
+ */
 quilt_err_t substrate_link(const char *a_name, const char *b_name,
                             const char *relation) {
     if (!a_name || !b_name || !relation) return QUILT_ERR_INVALID_ARG;
     quilt_cell_ref_t a = cell_lookup(a_name);
+    if (a == QUILT_CELL_NONE) {
+        a = cell_register(a_name, NULL, NULL);
+        if (a == QUILT_CELL_NONE) return QUILT_ERR_FULL;
+    }
     quilt_cell_ref_t b = cell_lookup(b_name);
-    if (a == QUILT_CELL_NONE || b == QUILT_CELL_NONE) return QUILT_ERR_NOT_FOUND;
+    if (b == QUILT_CELL_NONE) {
+        b = cell_register(b_name, NULL, NULL);
+        if (b == QUILT_CELL_NONE) return QUILT_ERR_FULL;
+    }
     quilt_message_t m = msg_link(a, b, relation);
     return opcodes_apply(&m);
 }
