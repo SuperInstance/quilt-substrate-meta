@@ -4,6 +4,7 @@
 #   make           - build the static library libquilt.a
 #   make test      - build and run all tests
 #   make prove     - run the algebraic-law prover on built-in derivations
+#   make repl      - build the cowboy's campfire REPL (apps/repl)
 #   make clean     - remove build artifacts
 #
 # Variables:
@@ -60,7 +61,13 @@ prove: $(LIB) tests/prove_main.c
 	$(CC) $(CFLAGS) -o /tmp/prove_main tests/prove_main.c $(LIB) $(LDFLAGS)
 	/tmp/prove_main
 
-clean:
-	rm -f $(OBJS) $(LIB) $(TEST_BINS) /tmp/prove_main
+# The cowboy's campfire — a tiny interactive REPL that exercises
+# the substrate's runtime API end-to-end. See apps/README.md.
+REPL_BIN = apps/repl
+repl: $(LIB) apps/repl.c
+	$(CC) $(CFLAGS) -o $(REPL_BIN) apps/repl.c $(LIB) $(LDFLAGS)
 
-.PHONY: all test prove clean
+clean:
+	rm -f $(OBJS) $(LIB) $(TEST_BINS) /tmp/prove_main $(REPL_BIN)
+
+.PHONY: all test prove repl clean

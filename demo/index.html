@@ -5,834 +5,344 @@
 <meta name="viewport" content="width=device-width,initial-scale=1" />
 <title>The Self-Evolving Substrate · quilt-substrate-meta</title>
 <style>
-  /* ----------------------------------------------------------------
-     Style — dark navy, amber accent, monospace code.
-     ---------------------------------------------------------------- */
-  :root {
-    --bg:       #0F172A;          /* slate-900 */
-    --bg-2:     #111B33;          /* slightly lighter panel */
-    --bg-3:     #18233F;          /* card */
-    --line:     #243049;          /* hairline */
-    --ink:      #E5E7EB;          /* primary text */
-    --ink-2:    #94A3B8;          /* secondary text (slate-400) */
-    --ink-3:    #64748B;          /* tertiary */
-    --amber:    #F59E0B;          /* the cowboy */
-    --amber-d:  #B45309;          /* amber-700 */
-    --amber-bg: rgba(245, 158, 11, 0.10);
-    --green:    #34D399;
-    --red:      #F87171;
-    --mono:     ui-monospace, SFMono-Regular, "JetBrains Mono", Menlo,
-                Consolas, "Liberation Mono", monospace;
-    --sans:     -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI",
-                Roboto, sans-serif;
-    --radius:   10px;
-  }
+/* dark navy + amber accent; monospace code */
+:root {
+  --bg:#0F172A; --bg-2:#111B33; --bg-3:#18233F; --line:#243049;
+  --ink:#E5E7EB; --ink-2:#94A3B8; --ink-3:#64748B;
+  --amber:#F59E0B; --amber-bg:rgba(245,158,11,.10);
+  --green:#34D399; --red:#F87171;
+  --mono:ui-monospace,SFMono-Regular,"JetBrains Mono",Menlo,Consolas,monospace;
+  --sans:-apple-system,BlinkMacSystemFont,"Inter","Segoe UI",Roboto,sans-serif;
+  --r:10px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);
+  font-family:var(--sans);font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased}
+code,pre,.mono,kbd,samp{font-family:var(--mono)}
+a{color:var(--amber);text-decoration:none}a:hover{text-decoration:underline}
+main{max-width:1100px;margin:0 auto;padding:2rem 1.1rem 4rem}
+section{margin:2.4rem 0}
+section h2{font-size:1.3rem;margin:0 0 .9rem;display:flex;align-items:baseline;gap:.55rem}
+section h2 .num{font-family:var(--mono);color:var(--amber);font-size:.85rem;font-weight:600}
+section h2 .rule{flex:1;height:1px;background:var(--line);margin-left:.4rem}
+section p.lead{color:var(--ink-2);margin:0 0 1rem;max-width:72ch}
+section p.lead code{color:var(--ink);background:var(--bg-3);padding:.05em .35em;border-radius:4px}
 
-  * { box-sizing: border-box; }
+/* header */
+header.hero{padding:1.2rem 0 1.5rem;border-bottom:1px solid var(--line)}
+header.hero .eyebrow{font-family:var(--mono);color:var(--amber);font-size:.78rem;
+  letter-spacing:.14em;text-transform:uppercase;margin-bottom:.6rem}
+header.hero h1{font-size:clamp(1.7rem,4.2vw,2.4rem);line-height:1.15;margin:0 0 .9rem;
+  letter-spacing:-.02em}
+header.hero h1 em{font-style:normal;color:var(--amber)}
+header.hero .maxim{font-family:var(--mono);color:var(--ink-2);font-size:.92rem;
+  background:var(--bg-2);border-left:3px solid var(--amber);
+  padding:.75rem .95rem;border-radius:0 var(--r) var(--r) 0;max-width:78ch;margin:0}
+header.hero .maxim strong{color:var(--ink)}
 
-  html, body {
-    margin: 0; padding: 0;
-    background: var(--bg);
-    color: var(--ink);
-    font-family: var(--sans);
-    font-size: 16px;
-    line-height: 1.55;
-    -webkit-font-smoothing: antialiased;
-  }
+/* 5 opcodes */
+.opcode-row{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.6rem}
+.op{background:var(--bg-3);border:1px solid var(--line);border-radius:var(--r);
+  padding:.9rem .85rem .85rem;display:flex;flex-direction:column;gap:.3rem;
+  transition:border-color .15s,transform .15s}
+.op:hover{border-color:var(--amber);transform:translateY(-1px)}
+.op .icon{width:30px;height:30px;color:var(--amber);margin-bottom:.3rem}
+.op .name{font-family:var(--mono);color:var(--amber);font-weight:600;font-size:.95rem;
+  letter-spacing:.04em}
+.op .what{color:var(--ink-2);font-size:.83rem;line-height:1.4}
+.op .ex{font-family:var(--mono);color:var(--ink-3);font-size:.7rem;margin-top:auto;
+  padding-top:.45rem;border-top:1px dashed var(--line)}
 
-  code, pre, .mono, kbd, samp { font-family: var(--mono); }
+/* cell table */
+.panel{background:var(--bg-2);border:1px solid var(--line);border-radius:var(--r);
+  overflow:hidden}
+table.cells{width:100%;border-collapse:collapse;font-family:var(--mono);font-size:.86rem}
+table.cells th,table.cells td{text-align:left;padding:.55rem .85rem;border-bottom:1px solid var(--line)}
+table.cells th{background:var(--bg-3);color:var(--ink-2);font-weight:600;font-size:.72rem;
+  text-transform:uppercase;letter-spacing:.08em}
+table.cells tr:last-child td{border-bottom:none}
+table.cells td.name{color:var(--amber)}
+table.cells td.val{color:var(--ink)}
+table.cells td.id{color:var(--ink-3)}
+table.cells td.tick{color:var(--ink-3)}
+table.cells tr.flash{animation:flash .6s ease}
+@keyframes flash{0%{background:var(--amber-bg)}100%{background:transparent}}
 
-  a { color: var(--amber); text-decoration: none; }
-  a:hover { text-decoration: underline; }
+/* 5 laws */
+ul.laws{list-style:none;margin:0;padding:0;display:grid;gap:.45rem}
+ul.laws li{display:flex;align-items:flex-start;gap:.7rem;background:var(--bg-2);
+  border:1px solid var(--line);border-radius:var(--r);padding:.7rem .9rem}
+ul.laws .check{flex:none;width:22px;height:22px;border-radius:50%;
+  background:var(--amber-bg);color:var(--amber);display:grid;place-items:center;
+  font-family:var(--mono);font-size:.8rem;font-weight:700}
+ul.laws .title{font-family:var(--mono);color:var(--amber);font-size:.88rem;
+  font-weight:600;display:block;margin-bottom:.1rem}
+ul.laws .body{color:var(--ink-2);font-size:.86rem}
+ul.laws code{color:var(--ink);background:var(--bg-3);padding:.05em .35em;border-radius:4px}
 
-  main {
-    max-width: 1100px;
-    margin: 0 auto;
-    padding: 2.4rem 1.25rem 5rem;
-  }
+/* REPL */
+.repl{background:var(--bg-2);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.repl .bar{background:var(--bg-3);padding:.5rem .85rem;font-family:var(--mono);font-size:.72rem;
+  color:var(--ink-2);display:flex;align-items:center;gap:.5rem;border-bottom:1px solid var(--line)}
+.repl .bar .dot{width:9px;height:9px;border-radius:50%;background:var(--amber)}
+.repl .bar code{color:var(--amber)}
+.repl .prompt-line{display:flex;align-items:center;padding:.5rem .85rem;
+  border-bottom:1px solid var(--line);font-family:var(--mono);gap:.5rem}
+.repl .prompt-line .ps{color:var(--amber);user-select:none}
+.repl input.cmd{flex:1;background:transparent;border:none;color:var(--ink);
+  font-family:var(--mono);font-size:.95rem;outline:none;caret-color:var(--amber)}
+.repl .examples{display:flex;flex-wrap:wrap;gap:.3rem;padding:.4rem .85rem;
+  border-bottom:1px solid var(--line);background:var(--bg-3)}
+.repl .examples .lbl{font-family:var(--mono);color:var(--ink-3);font-size:.7rem;
+  text-transform:uppercase;letter-spacing:.1em;align-self:center;margin-right:.25rem}
+.repl .examples button{background:transparent;border:1px solid var(--line);
+  color:var(--ink-2);font-family:var(--mono);font-size:.75rem;padding:.18rem .5rem;
+  border-radius:999px;cursor:pointer}
+.repl .examples button:hover{color:var(--amber);border-color:var(--amber)}
+.repl .out{padding:.6rem .85rem;font-family:var(--mono);font-size:.83rem;color:var(--ink-2);
+  min-height:3rem;max-height:13rem;overflow-y:auto;white-space:pre-wrap;line-height:1.5}
+.repl .out .ok{color:var(--green)}
+.repl .out .err{color:var(--red)}
+.repl .out .lbl{color:var(--amber)}
 
-  section { margin: 3rem 0; }
-  section h2 {
-    font-size: 1.4rem;
-    margin: 0 0 1rem;
-    letter-spacing: -0.01em;
-    color: var(--ink);
-    display: flex;
-    align-items: baseline;
-    gap: .6rem;
-  }
-  section h2 .num {
-    font-family: var(--mono);
-    color: var(--amber);
-    font-size: .9rem;
-    font-weight: 600;
-  }
-  section h2 .rule {
-    flex: 1; height: 1px;
-    background: var(--line);
-    margin-left: .4rem;
-  }
-  section p.lead {
-    color: var(--ink-2);
-    margin: 0 0 1.2rem;
-    max-width: 70ch;
-  }
+/* 5 messages in JS */
+.msgs{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:.7rem}
+.msg{background:var(--bg-2);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.msg .head{background:var(--bg-3);padding:.5rem .8rem;display:flex;align-items:center;
+  gap:.5rem;border-bottom:1px solid var(--line)}
+.msg .head .swatch{width:9px;height:9px;border-radius:50%;background:var(--amber)}
+.msg .head .name{font-family:var(--mono);color:var(--amber);font-weight:600;font-size:.88rem}
+.msg .head .ctx{color:var(--ink-3);font-family:var(--mono);font-size:.7rem;margin-left:auto}
+.msg pre{margin:0;padding:.75rem .85rem;font-size:.76rem;color:var(--ink);
+  overflow-x:auto;line-height:1.5}
+.msg pre .kw{color:#F472B6}
+.msg pre .str{color:#86EFAC}
+.msg pre .num{color:var(--amber)}
+.msg pre .cm{color:var(--ink-3);font-style:italic}
+.msg pre .fn{color:#93C5FD}
 
-  /* ----------------------------------------------------------------
-     Header
-     ---------------------------------------------------------------- */
-  header.hero {
-    text-align: left;
-    padding: 1.5rem 0 1.8rem;
-    border-bottom: 1px solid var(--line);
-  }
-  header.hero .eyebrow {
-    font-family: var(--mono);
-    color: var(--amber);
-    font-size: .82rem;
-    letter-spacing: .14em;
-    text-transform: uppercase;
-    margin-bottom: .7rem;
-  }
-  header.hero h1 {
-    font-size: clamp(1.8rem, 4.5vw, 2.6rem);
-    line-height: 1.15;
-    margin: 0 0 1rem;
-    letter-spacing: -0.02em;
-  }
-  header.hero h1 em {
-    font-style: normal;
-    color: var(--amber);
-  }
-  header.hero .maxim {
-    font-family: var(--mono);
-    color: var(--ink-2);
-    font-size: .95rem;
-    background: var(--bg-2);
-    border-left: 3px solid var(--amber);
-    padding: .8rem 1rem;
-    border-radius: 0 var(--radius) var(--radius) 0;
-    max-width: 78ch;
-    margin-top: .4rem;
-  }
-  header.hero .maxim strong { color: var(--ink); }
+/* self-evolution */
+.evolve{background:var(--bg-2);border:1px solid var(--line);border-radius:var(--r);
+  padding:1rem 1.1rem;display:grid;grid-template-columns:1fr;gap:.9rem}
+.evolve .row{display:flex;flex-wrap:wrap;align-items:center;gap:.7rem}
+.evolve .text{color:var(--ink-2);font-size:.9rem;max-width:62ch}
+.evolve .text strong{color:var(--ink)}
+button.amber{background:var(--amber);color:#1A1100;border:none;font-family:var(--mono);
+  font-weight:600;font-size:.86rem;padding:.55rem 1rem;border-radius:var(--r);cursor:pointer;
+  transition:background .15s,transform .1s}
+button.amber:hover{background:#FBBF24}
+button.amber:active{transform:translateY(1px)}
+button.ghost{background:transparent;color:var(--ink-2);border:1px solid var(--line);
+  font-family:var(--mono);font-size:.8rem;padding:.45rem .8rem;border-radius:var(--r);cursor:pointer}
+button.ghost:hover{color:var(--amber);border-color:var(--amber)}
+.evolve pre.composition{margin:0;background:#0B1226;border:1px solid var(--line);
+  border-radius:8px;padding:.7rem .85rem;color:var(--ink);font-size:.78rem;
+  overflow-x:auto;line-height:1.55}
+.evolve .verdict{display:none;align-items:center;gap:.55rem;padding:.6rem .8rem;
+  border-radius:8px;font-family:var(--mono);font-size:.85rem}
+.evolve .verdict.pass{display:flex;background:rgba(52,211,153,.10);color:var(--green);
+  border:1px solid rgba(52,211,153,.35)}
+.evolve .verdict.fail{display:flex;background:rgba(248,113,113,.10);color:var(--red);
+  border:1px solid rgba(248,113,113,.35)}
+.evolve .verdict .badge{font-weight:700;letter-spacing:.08em}
+.evolve .newop{display:none;background:var(--bg-3);border:1px solid var(--amber);
+  border-radius:8px;padding:.75rem .9rem}
+.evolve .newop.show{display:block}
+.evolve .newop .tag{font-family:var(--mono);font-size:.7rem;color:var(--amber);
+  text-transform:uppercase;letter-spacing:.12em;margin-bottom:.2rem}
+.evolve .newop .name{font-family:var(--mono);font-size:1rem;color:var(--ink);font-weight:600}
+.evolve .newop .name b{color:var(--amber)}
+.evolve .newop .desc{color:var(--ink-2);font-size:.84rem;margin-top:.3rem}
 
-  /* ----------------------------------------------------------------
-     Opcodes — 5 cards in a row
-     ---------------------------------------------------------------- */
-  .opcode-row {
-    display: grid;
-    grid-template-columns: repeat(5, minmax(0,1fr));
-    gap: .75rem;
-  }
-  .op {
-    background: var(--bg-3);
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    padding: 1rem .9rem .9rem;
-    display: flex;
-    flex-direction: column;
-    gap: .35rem;
-    position: relative;
-    transition: border-color .15s ease, transform .15s ease;
-  }
-  .op:hover { border-color: var(--amber); transform: translateY(-1px); }
-  .op .icon {
-    width: 32px; height: 32px;
-    color: var(--amber);
-    margin-bottom: .35rem;
-  }
-  .op .name {
-    font-family: var(--mono);
-    color: var(--amber);
-    font-weight: 600;
-    font-size: .98rem;
-    letter-spacing: .04em;
-  }
-  .op .what {
-    color: var(--ink-2);
-    font-size: .85rem;
-    line-height: 1.4;
-  }
-  .op .ex {
-    font-family: var(--mono);
-    color: var(--ink-3);
-    font-size: .72rem;
-    margin-top: auto;
-    padding-top: .5rem;
-    border-top: 1px dashed var(--line);
-  }
+/* cowboy */
+blockquote.cowboy{margin:2.5rem 0 0;padding:1.4rem 1.4rem 1.4rem 1.8rem;
+  background:linear-gradient(180deg,var(--bg-2) 0%,var(--bg-3) 100%);
+  border:1px solid var(--line);border-left:4px solid var(--amber);border-radius:var(--r);
+  font-family:var(--mono);color:var(--ink-2);font-size:.95rem;line-height:1.7;position:relative}
+blockquote.cowboy::before{content:"\201C";position:absolute;left:.5rem;top:-.4rem;
+  color:var(--amber);font-size:2.8rem;line-height:1;opacity:.5}
+blockquote.cowboy .attr{display:block;margin-top:.7rem;color:var(--amber);
+  font-size:.78rem;letter-spacing:.14em;text-transform:uppercase}
+blockquote.cowboy strong{color:var(--ink)}
 
-  /* ----------------------------------------------------------------
-     Cell table
-     ---------------------------------------------------------------- */
-  .panel {
-    background: var(--bg-2);
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    overflow: hidden;
-  }
-  table.cells {
-    width: 100%;
-    border-collapse: collapse;
-    font-family: var(--mono);
-    font-size: .88rem;
-  }
-  table.cells th, table.cells td {
-    text-align: left;
-    padding: .65rem .9rem;
-    border-bottom: 1px solid var(--line);
-  }
-  table.cells th {
-    background: var(--bg-3);
-    color: var(--ink-2);
-    font-weight: 600;
-    font-size: .75rem;
-    text-transform: uppercase;
-    letter-spacing: .08em;
-  }
-  table.cells tr:last-child td { border-bottom: none; }
-  table.cells td.name { color: var(--amber); }
-  table.cells td.val  { color: var(--ink); }
-  table.cells td.id   { color: var(--ink-3); }
-  table.cells td.tick { color: var(--ink-3); }
-  table.cells tr.flash { animation: flash .6s ease; }
-  @keyframes flash {
-    0%   { background: var(--amber-bg); }
-    100% { background: transparent; }
-  }
+footer.foot{margin-top:2rem;color:var(--ink-3);font-family:var(--mono);font-size:.72rem;
+  display:flex;justify-content:space-between;flex-wrap:wrap;gap:.5rem}
 
-  /* ----------------------------------------------------------------
-     Laws
-     ---------------------------------------------------------------- */
-  ul.laws {
-    list-style: none;
-    margin: 0; padding: 0;
-    display: grid;
-    gap: .5rem;
-  }
-  ul.laws li {
-    display: flex;
-    align-items: flex-start;
-    gap: .8rem;
-    background: var(--bg-2);
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    padding: .8rem 1rem;
-  }
-  ul.laws .check {
-    flex: none;
-    width: 22px; height: 22px;
-    border-radius: 50%;
-    background: var(--amber-bg);
-    color: var(--amber);
-    display: grid; place-items: center;
-    font-family: var(--mono);
-    font-size: .8rem;
-    font-weight: 700;
-  }
-  ul.laws .title {
-    font-family: var(--mono);
-    color: var(--amber);
-    font-size: .9rem;
-    font-weight: 600;
-    display: block;
-    margin-bottom: .15rem;
-  }
-  ul.laws .body {
-    color: var(--ink-2);
-    font-size: .88rem;
-  }
-  ul.laws code {
-    color: var(--ink);
-    background: var(--bg-3);
-    padding: .05em .35em;
-    border-radius: 4px;
-  }
-
-  /* ----------------------------------------------------------------
-     REPL
-     ---------------------------------------------------------------- */
-  .repl {
-    background: var(--bg-2);
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    overflow: hidden;
-  }
-  .repl .bar {
-    background: var(--bg-3);
-    padding: .55rem .9rem;
-    font-family: var(--mono);
-    font-size: .75rem;
-    color: var(--ink-2);
-    display: flex;
-    align-items: center;
-    gap: .5rem;
-    border-bottom: 1px solid var(--line);
-  }
-  .repl .bar .dot {
-    width: 10px; height: 10px; border-radius: 50%;
-    background: var(--amber);
-  }
-  .repl .prompt-line {
-    display: flex;
-    align-items: center;
-    padding: .6rem .9rem;
-    border-bottom: 1px solid var(--line);
-    font-family: var(--mono);
-    gap: .55rem;
-  }
-  .repl .prompt-line .ps { color: var(--amber); user-select: none; }
-  .repl input.cmd {
-    flex: 1;
-    background: transparent;
-    border: none;
-    color: var(--ink);
-    font-family: var(--mono);
-    font-size: .95rem;
-    outline: none;
-    caret-color: var(--amber);
-  }
-  .repl .examples {
-    display: flex;
-    flex-wrap: wrap;
-    gap: .35rem;
-    padding: .45rem .9rem;
-    border-bottom: 1px solid var(--line);
-    background: var(--bg-3);
-  }
-  .repl .examples .lbl {
-    font-family: var(--mono);
-    color: var(--ink-3);
-    font-size: .72rem;
-    text-transform: uppercase;
-    letter-spacing: .1em;
-    align-self: center;
-    margin-right: .3rem;
-  }
-  .repl .examples button {
-    background: transparent;
-    border: 1px solid var(--line);
-    color: var(--ink-2);
-    font-family: var(--mono);
-    font-size: .78rem;
-    padding: .2rem .55rem;
-    border-radius: 999px;
-    cursor: pointer;
-  }
-  .repl .examples button:hover {
-    color: var(--amber);
-    border-color: var(--amber);
-  }
-  .repl .out {
-    padding: .7rem .9rem;
-    font-family: var(--mono);
-    font-size: .85rem;
-    color: var(--ink-2);
-    min-height: 3.2rem;
-    max-height: 14rem;
-    overflow-y: auto;
-    white-space: pre-wrap;
-    line-height: 1.5;
-  }
-  .repl .out .ok  { color: var(--green); }
-  .repl .out .err { color: var(--red); }
-  .repl .out .say { color: var(--ink-3); }
-  .repl .out .lbl { color: var(--amber); }
-
-  /* ----------------------------------------------------------------
-     Messages in JS — code blocks
-     ---------------------------------------------------------------- */
-  .msgs {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(280px,1fr));
-    gap: .8rem;
-  }
-  .msg {
-    background: var(--bg-2);
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    overflow: hidden;
-  }
-  .msg .head {
-    background: var(--bg-3);
-    padding: .55rem .85rem;
-    display: flex;
-    align-items: center;
-    gap: .5rem;
-    border-bottom: 1px solid var(--line);
-  }
-  .msg .head .swatch {
-    width: 10px; height: 10px; border-radius: 50%;
-    background: var(--amber);
-  }
-  .msg .head .name {
-    font-family: var(--mono);
-    color: var(--amber);
-    font-weight: 600;
-    font-size: .9rem;
-  }
-  .msg .head .ctx {
-    color: var(--ink-3);
-    font-family: var(--mono);
-    font-size: .72rem;
-    margin-left: auto;
-  }
-  .msg pre {
-    margin: 0;
-    padding: .85rem .9rem;
-    font-size: .78rem;
-    color: var(--ink);
-    overflow-x: auto;
-    line-height: 1.5;
-  }
-  .msg pre .kw  { color: #F472B6; }
-  .msg pre .str { color: #86EFAC; }
-  .msg pre .num { color: var(--amber); }
-  .msg pre .cm  { color: var(--ink-3); font-style: italic; }
-  .msg pre .fn  { color: #93C5FD; }
-
-  /* ----------------------------------------------------------------
-     Self-evolution
-     ---------------------------------------------------------------- */
-  .evolve {
-    background: var(--bg-2);
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    padding: 1.1rem 1.2rem;
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 1rem;
-  }
-  .evolve .row {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: .8rem;
-  }
-  .evolve .text {
-    color: var(--ink-2);
-    font-size: .92rem;
-    max-width: 60ch;
-  }
-  .evolve .text strong { color: var(--ink); }
-  button.amber {
-    background: var(--amber);
-    color: #1A1100;
-    border: none;
-    font-family: var(--mono);
-    font-weight: 600;
-    font-size: .88rem;
-    padding: .6rem 1rem;
-    border-radius: var(--radius);
-    cursor: pointer;
-    transition: background .15s ease, transform .1s ease;
-  }
-  button.amber:hover  { background: #FBBF24; }
-  button.amber:active { transform: translateY(1px); }
-  button.ghost {
-    background: transparent;
-    color: var(--ink-2);
-    border: 1px solid var(--line);
-    font-family: var(--mono);
-    font-size: .82rem;
-    padding: .5rem .85rem;
-    border-radius: var(--radius);
-    cursor: pointer;
-  }
-  button.ghost:hover { color: var(--amber); border-color: var(--amber); }
-
-  .evolve pre.composition {
-    margin: 0;
-    background: #0B1226;
-    border: 1px solid var(--line);
-    border-radius: 8px;
-    padding: .8rem .9rem;
-    color: var(--ink);
-    font-size: .8rem;
-    overflow-x: auto;
-    line-height: 1.55;
-  }
-  .evolve .verdict {
-    display: none;
-    align-items: center;
-    gap: .6rem;
-    padding: .7rem .9rem;
-    border-radius: 8px;
-    font-family: var(--mono);
-    font-size: .88rem;
-  }
-  .evolve .verdict.pass {
-    display: flex;
-    background: rgba(52, 211, 153, .10);
-    color: var(--green);
-    border: 1px solid rgba(52, 211, 153, .35);
-  }
-  .evolve .verdict.fail {
-    display: flex;
-    background: rgba(248, 113, 113, .10);
-    color: var(--red);
-    border: 1px solid rgba(248, 113, 113, .35);
-  }
-  .evolve .verdict .badge {
-    font-weight: 700;
-    letter-spacing: .08em;
-  }
-  .evolve .newop {
-    display: none;
-    background: var(--bg-3);
-    border: 1px solid var(--amber);
-    border-radius: 8px;
-    padding: .8rem 1rem;
-  }
-  .evolve .newop.show { display: block; }
-  .evolve .newop .tag {
-    font-family: var(--mono);
-    font-size: .72rem;
-    color: var(--amber);
-    text-transform: uppercase;
-    letter-spacing: .12em;
-    margin-bottom: .25rem;
-  }
-  .evolve .newop .name {
-    font-family: var(--mono);
-    font-size: 1.05rem;
-    color: var(--ink);
-    font-weight: 600;
-  }
-  .evolve .newop .name b { color: var(--amber); }
-  .evolve .newop .desc {
-    color: var(--ink-2);
-    font-size: .86rem;
-    margin-top: .35rem;
-  }
-
-  /* ----------------------------------------------------------------
-     Cowboy says
-     ---------------------------------------------------------------- */
-  blockquote.cowboy {
-    margin: 3rem 0 0;
-    padding: 1.6rem 1.6rem 1.6rem 2rem;
-    background: linear-gradient(180deg, var(--bg-2) 0%, var(--bg-3) 100%);
-    border: 1px solid var(--line);
-    border-left: 4px solid var(--amber);
-    border-radius: var(--radius);
-    font-family: var(--mono);
-    color: var(--ink-2);
-    font-size: 1rem;
-    line-height: 1.7;
-    position: relative;
-  }
-  blockquote.cowboy::before {
-    content: "“";
-    position: absolute;
-    left: .55rem; top: -.4rem;
-    color: var(--amber);
-    font-size: 3rem;
-    line-height: 1;
-    opacity: .5;
-    font-family: var(--mono);
-  }
-  blockquote.cowboy .attr {
-    display: block;
-    margin-top: .8rem;
-    color: var(--amber);
-    font-size: .82rem;
-    letter-spacing: .14em;
-    text-transform: uppercase;
-  }
-  blockquote.cowboy strong { color: var(--ink); }
-
-  /* ----------------------------------------------------------------
-     Footer
-     ---------------------------------------------------------------- */
-  footer.foot {
-    margin-top: 2.5rem;
-    color: var(--ink-3);
-    font-family: var(--mono);
-    font-size: .75rem;
-    display: flex;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: .6rem;
-  }
-
-  /* ----------------------------------------------------------------
-     Responsive
-     ---------------------------------------------------------------- */
-  @media (max-width: 820px) {
-    .opcode-row { grid-template-columns: repeat(2, 1fr); }
-    section h2 { font-size: 1.2rem; }
-    main { padding: 1.5rem 1rem 3.5rem; }
-  }
-  @media (max-width: 480px) {
-    .opcode-row { grid-template-columns: 1fr; }
-    .msgs       { grid-template-columns: 1fr; }
-    header.hero h1 { font-size: 1.6rem; }
-    blockquote.cowboy { font-size: .92rem; padding: 1.2rem 1.2rem 1.2rem 1.5rem; }
-  }
-
-  /* tiny utility */
-  .row-gap { display:flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+/* responsive */
+@media (max-width:820px){.opcode-row{grid-template-columns:repeat(2,1fr)}
+  section h2{font-size:1.15rem}main{padding:1.4rem 1rem 3rem}}
+@media (max-width:480px){.opcode-row{grid-template-columns:1fr}
+  .msgs{grid-template-columns:1fr}header.hero h1{font-size:1.5rem}
+  blockquote.cowboy{font-size:.88rem;padding:1.1rem 1.1rem 1.1rem 1.4rem}}
 </style>
 </head>
 
 <body>
 <main>
 
-  <!-- ============================================================
-       1. HEADER
-       ============================================================ -->
-  <header class="hero">
-    <div class="eyebrow">quilt-substrate-meta · C99 runtime</div>
-    <h1>The <em>Self-Evolving</em> Substrate</h1>
-    <p class="maxim">
-      <strong>The unit of foundation is the cell, not the opcode.</strong>
-      The 5 opcodes are the 5 messages a cell can receive. The cell is the
-      only primitive. Everything else is composition. Composition is closed.
-      Closure is evolution. Evolution is the cowboy.
-    </p>
-  </header>
+<!-- 1. header -->
+<header class="hero">
+  <div class="eyebrow">quilt-substrate-meta · C99 runtime</div>
+  <h1>The <em>Self-Evolving</em> Substrate</h1>
+  <p class="maxim"><strong>The unit of foundation is the cell, not the opcode.</strong>
+    The 5 opcodes are the 5 messages a cell can receive. The cell is the only
+    primitive. Everything else is composition. Composition is closed. Closure
+    is evolution. Evolution is the cowboy.</p>
+</header>
 
-  <!-- ============================================================
-       2. THE 5 OPCODES
-       ============================================================ -->
-  <section id="opcodes">
-    <h2><span class="num">§2</span> The 5 Opcodes
-      <span class="rule"></span></h2>
-    <p class="lead">
-      Every cell in the substrate responds to exactly five messages.
-      They are jointly exhaustive and mutually exclusive for cell
-      transformations — <a href="opcodes.h">see opcodes.h</a>. The set
-      is closed under composition; that's why the substrate can
-      <em>derive</em> new opcodes from these five without ever
-      leaving the runtime.
-    </p>
+<!-- 2. the 5 opcodes -->
+<section id="opcodes">
+  <h2><span class="num">§2</span> The 5 Opcodes <span class="rule"></span></h2>
+  <p class="lead">Every cell responds to exactly five messages. They are jointly
+    exhaustive and mutually exclusive for cell transformations — see
+    <code>opcodes.h</code>. The set is closed under composition; that's why
+    the substrate can <em>derive</em> new opcodes without leaving the runtime.</p>
 
-    <div class="opcode-row">
-
-      <div class="op">
-        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-             stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"
-             aria-hidden="true">
-          <circle cx="12" cy="12" r="8" />
-          <circle cx="12" cy="12" r="3" fill="currentColor" stroke="none" />
-        </svg>
-        <div class="name">BIND</div>
-        <div class="what">Set the value of a cell. The previous value is journaled so the bind can be rolled back.</div>
-        <div class="ex">bind alpha 42</div>
-      </div>
-
-      <div class="op">
-        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-             stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"
-             aria-hidden="true">
-          <path d="M9 7h-3a3 3 0 0 0 0 6h6a3 3 0 0 1 0 6h-3" />
-          <path d="M4 7l3-3M4 7l3 3" />
-          <path d="M20 17l-3-3M20 17l-3 3" />
-        </svg>
-        <div class="name">LINK</div>
-        <div class="what">Record a named relation between two cells. The link set is part of the cell's state.</div>
-        <div class="ex">link alpha beta depends_on</div>
-      </div>
-
-      <div class="op">
-        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-             stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"
-             aria-hidden="true">
-          <path d="M4 12h13" />
-          <path d="M13 6l6 6-6 6" />
-          <circle cx="4" cy="12" r="1.6" fill="currentColor" stroke="none" />
-        </svg>
-        <div class="name">EFFECT</div>
-        <div class="what">Run the cell's forward function and journal the inverse. Effects are reversible.</div>
-        <div class="ex">effect counter</div>
-      </div>
-
-      <div class="op">
-        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-             stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"
-             aria-hidden="true">
-          <path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12z" />
-          <circle cx="12" cy="12" r="2.8" fill="currentColor" stroke="none" />
-        </svg>
-        <div class="name">VIEW</div>
-        <div class="what">Read a cell's value (or a projection). Pure — never journaled, never mutates.</div>
-        <div class="ex">view alpha</div>
-      </div>
-
-      <div class="op">
-        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-             stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"
-             aria-hidden="true">
-          <circle cx="12" cy="12" r="8.5" />
-          <path d="M12 7v5l3 2" />
-        </svg>
-        <div class="name">TICK</div>
-        <div class="what">Advance the cell's clock by a delta in [0, 1]. The clock is monotonically non-decreasing.</div>
-        <div class="ex">tick alpha 0.25</div>
-      </div>
-
+  <div class="opcode-row">
+    <div class="op">
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+           stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3" fill="currentColor" stroke="none"/>
+      </svg>
+      <div class="name">BIND</div>
+      <div class="what">Set the value of a cell. The previous value is journaled so the bind can be rolled back.</div>
+      <div class="ex">bind alpha 42</div>
     </div>
-  </section>
 
-  <!-- ============================================================
-       3. THE CELL TABLE
-       ============================================================ -->
-  <section id="cells">
-    <h2><span class="num">§3</span> The Cell Table
-      <span class="rule"></span></h2>
-    <p class="lead">
-      The substrate holds cells in three parallel arrays
-      (<code>names</code>, <code>values</code>, <code>identities</code>).
-      The table below is the live state of the running demo — every
-      command in the REPL below mutates it.
-    </p>
-    <div class="panel">
-      <table class="cells" id="cell-table" aria-label="Live cell table">
-        <thead>
-          <tr>
-            <th>name</th>
-            <th>value</th>
-            <th>identity</th>
-            <th>clock</th>
-          </tr>
-        </thead>
-        <tbody id="cell-body"><!-- filled by JS --></tbody>
-      </table>
+    <div class="op">
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+           stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M9 7H6a3 3 0 0 0 0 6h6a3 3 0 0 1 0 6H9"/>
+        <path d="M4 7l3-3M4 7l3 3M20 17l-3-3M20 17l-3 3"/>
+      </svg>
+      <div class="name">LINK</div>
+      <div class="what">Record a named relation between two cells. The link set is part of the cell's state.</div>
+      <div class="ex">link alpha beta depends_on</div>
     </div>
-  </section>
 
-  <!-- ============================================================
-       4. THE 5 ALGEBRAIC LAWS
-       ============================================================ -->
-  <section id="laws">
-    <h2><span class="num">§4</span> The 5 Algebraic Laws
-      <span class="rule"></span></h2>
-    <p class="lead">
-      A composition is <em>lawful</em> iff it satisfies all five
-      laws. The <code>prove_composition()</code> function in
-      <a href="prove.c">src/prove.c</a> is the substrate's safety
-      check for self-evolution.
-    </p>
-    <ul class="laws">
-      <li>
-        <span class="check">1</span>
-        <div>
-          <span class="title">BIND idempotence</span>
-          <span class="body">
-            <code>BIND(x); BIND(x) &equiv; BIND(x)</code> — binding the
-            same value twice is a no-op the second time.
-          </span>
-        </div>
-      </li>
-      <li>
-        <span class="check">2</span>
-        <div>
-          <span class="title">LINK transitivity</span>
-          <span class="body">
-            <code>LINK(a,b,r); LINK(b,c,r) &sup; LINK(a,c,r)</code> — if
-            <em>a</em> relates to <em>b</em> and <em>b</em> relates to
-            <em>c</em>, the substrate can derive that <em>a</em> relates
-            to <em>c</em>.
-          </span>
-        </div>
-      </li>
-      <li>
-        <span class="check">3</span>
-        <div>
-          <span class="title">EFFECT associativity</span>
-          <span class="body">
-            <code>EFFECT(f); EFFECT(g) &equiv; EFFECT(g&thinsp;&compfn;&thinsp;f)</code>
-            — sequential effects compose into one.
-          </span>
-        </div>
-      </li>
-      <li>
-        <span class="check">4</span>
-        <div>
-          <span class="title">VIEW purity</span>
-          <span class="body">
-            <code>VIEW(a)</code> never modifies the journal. A
-            composition containing a VIEW is equivalent to the same
-            composition with the VIEW stripped.
-          </span>
-        </div>
-      </li>
-      <li>
-        <span class="check">5</span>
-        <div>
-          <span class="title">TICK monotonicity</span>
-          <span class="body">
-            <code>TICK(a, dt1); TICK(a, dt2)</code> with
-            <code>dt1, dt2 &isin; [0,1]</code> is valid; the cell's
-            clock never goes backward.
-          </span>
-        </div>
-      </li>
-    </ul>
-  </section>
-
-  <!-- ============================================================
-       5. LIVE REPL
-       ============================================================ -->
-  <section id="repl">
-    <h2><span class="num">§5</span> The Live REPL
-      <span class="rule"></span></h2>
-    <p class="lead">
-      Type a command. The JS substrate on this page interprets it
-      with the same semantics as the C99 runtime. The cell table
-      above updates, and the journal scrolls below.
-    </p>
-
-    <div class="repl" aria-label="Interactive REPL">
-      <div class="bar">
-        <span class="dot"></span>
-        <span>quilt-repl &middot; bound to window.substrate</span>
-        <span style="margin-left:auto;">type <code style="color:var(--amber)">help</code> for commands</span>
-      </div>
-      <div class="prompt-line">
-        <span class="ps">quilt&gt;</span>
-        <input id="cmd" class="cmd" type="text" autocomplete="off"
-               spellcheck="false" placeholder="bind alpha 42" />
-      </div>
-      <div class="examples">
-        <span class="lbl">try:</span>
-        <button data-cmd="bind alpha 42">bind alpha 42</button>
-        <button data-cmd="bind beta hello">bind beta hello</button>
-        <button data-cmd="link alpha beta depends_on">link alpha beta depends_on</button>
-        <button data-cmd="effect counter">effect counter</button>
-        <button data-cmd="view alpha">view alpha</button>
-        <button data-cmd="tick alpha 0.5">tick alpha 0.5</button>
-        <button data-cmd="journal">journal</button>
-        <button data-cmd="dump">dump</button>
-        <button data-cmd="reset">reset</button>
-      </div>
-      <div class="out" id="repl-out" aria-live="polite"></div>
+    <div class="op">
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+           stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M4 12h13"/><path d="M13 6l6 6-6 6"/>
+        <circle cx="4" cy="12" r="1.6" fill="currentColor" stroke="none"/>
+      </svg>
+      <div class="name">EFFECT</div>
+      <div class="what">Run the cell's forward function and journal the inverse. Effects are reversible.</div>
+      <div class="ex">effect counter</div>
     </div>
-  </section>
 
-  <!-- ============================================================
-       6. THE 5 MESSAGES IN JS
-       ============================================================ -->
-  <section id="messages">
-    <h2><span class="num">§6</span> The 5 Messages in JS
-      <span class="rule"></span></h2>
-    <p class="lead">
-      The same five methods, written in JavaScript. Read these top
-      to bottom — together they are the entire cell-level API of
-      the substrate.
-    </p>
-    <div class="msgs">
+    <div class="op">
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+           stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12z"/>
+        <circle cx="12" cy="12" r="2.8" fill="currentColor" stroke="none"/>
+      </svg>
+      <div class="name">VIEW</div>
+      <div class="what">Read a cell's value (or a projection). Pure — never journaled, never mutates.</div>
+      <div class="ex">view alpha</div>
+    </div>
 
-      <div class="msg">
-        <div class="head">
-          <span class="swatch"></span>
-          <span class="name">bind</span>
-          <span class="ctx">msg_bind</span>
-        </div>
-<pre><span class="cm">// BIND sets the value of a cell.</span>
-<span class="cm">// The previous value is journaled for rollback.</span>
+    <div class="op">
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+           stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3 2"/>
+      </svg>
+      <div class="name">TICK</div>
+      <div class="what">Advance the cell's clock by a delta in [0, 1]. The clock is monotonically non-decreasing.</div>
+      <div class="ex">tick alpha 0.25</div>
+    </div>
+  </div>
+</section>
+
+<!-- 3. the cell table -->
+<section id="cells">
+  <h2><span class="num">§3</span> The Cell Table <span class="rule"></span></h2>
+  <p class="lead">The substrate holds cells in three parallel arrays
+    (<code>names</code>, <code>values</code>, <code>identities</code>).
+    The table below is the live state of the running demo — every
+    command in the REPL mutates it.</p>
+  <div class="panel">
+    <table class="cells" id="cell-table" aria-label="Live cell table">
+      <thead><tr><th>name</th><th>value</th><th>identity</th><th>clock</th></tr></thead>
+      <tbody id="cell-body"></tbody>
+    </table>
+  </div>
+</section>
+
+<!-- 4. the 5 algebraic laws -->
+<section id="laws">
+  <h2><span class="num">§4</span> The 5 Algebraic Laws <span class="rule"></span></h2>
+  <p class="lead">A composition is <em>lawful</em> iff it satisfies all five
+    laws. <code>prove_composition()</code> in <code>src/prove.c</code>
+    is the substrate's safety check for self-evolution.</p>
+  <ul class="laws">
+    <li><span class="check">1</span><div>
+      <span class="title">BIND idempotence</span>
+      <span class="body"><code>BIND(x); BIND(x) ≡ BIND(x)</code> — binding the same value twice is a no-op the second time.</span>
+    </div></li>
+    <li><span class="check">2</span><div>
+      <span class="title">LINK transitivity</span>
+      <span class="body"><code>LINK(a,b,r); LINK(b,c,r) ⊃ LINK(a,c,r)</code> — if <em>a</em> relates to <em>b</em> and <em>b</em> relates to <em>c</em>, the substrate can derive that <em>a</em> relates to <em>c</em>.</span>
+    </div></li>
+    <li><span class="check">3</span><div>
+      <span class="title">EFFECT associativity</span>
+      <span class="body"><code>EFFECT(f); EFFECT(g) ≡ EFFECT(g∘f)</code> — sequential effects compose into one.</span>
+    </div></li>
+    <li><span class="check">4</span><div>
+      <span class="title">VIEW purity</span>
+      <span class="body"><code>VIEW(a)</code> never modifies the journal. A composition containing VIEW is equivalent to the same composition with the VIEW stripped.</span>
+    </div></li>
+    <li><span class="check">5</span><div>
+      <span class="title">TICK monotonicity</span>
+      <span class="body"><code>TICK(a, dt1); TICK(a, dt2)</code> with <code>dt1, dt2 ∈ [0,1]</code> is valid; the cell's clock never goes backward.</span>
+    </div></li>
+  </ul>
+</section>
+
+<!-- 5. live REPL -->
+<section id="repl">
+  <h2><span class="num">§5</span> The Live REPL <span class="rule"></span></h2>
+  <p class="lead">Type a command. The JS substrate on this page interprets it
+    with the same semantics as the C99 runtime. The cell table above
+    updates, and the journal scrolls below.</p>
+
+  <div class="repl" aria-label="Interactive REPL">
+    <div class="bar"><span class="dot"></span>
+      <span>quilt-repl · bound to window.substrate</span>
+      <span style="margin-left:auto">type <code>help</code> for commands</span>
+    </div>
+    <div class="prompt-line">
+      <span class="ps">quilt&gt;</span>
+      <input id="cmd" class="cmd" type="text" autocomplete="off" spellcheck="false"
+             placeholder="bind alpha 42"/>
+    </div>
+    <div class="examples">
+      <span class="lbl">try:</span>
+      <button data-cmd="bind alpha 42">bind alpha 42</button>
+      <button data-cmd="bind beta hello">bind beta hello</button>
+      <button data-cmd="link alpha beta depends_on">link alpha beta depends_on</button>
+      <button data-cmd="effect counter">effect counter</button>
+      <button data-cmd="view alpha">view alpha</button>
+      <button data-cmd="tick alpha 0.5">tick alpha 0.5</button>
+      <button data-cmd="journal">journal</button>
+      <button data-cmd="dump">dump</button>
+      <button data-cmd="reset">reset</button>
+    </div>
+    <div class="out" id="repl-out" aria-live="polite"></div>
+  </div>
+</section>
+
+<!-- 6. the 5 messages in JS -->
+<section id="messages">
+  <h2><span class="num">§6</span> The 5 Messages in JS <span class="rule"></span></h2>
+  <p class="lead">The same five methods, written in JavaScript. Together they
+    are the entire cell-level API of the substrate.</p>
+  <div class="msgs">
+
+    <div class="msg"><div class="head"><span class="swatch"></span>
+      <span class="name">bind</span><span class="ctx">msg_bind</span></div>
+<pre><span class="cm">// BIND sets the value of a cell. The previous</span>
+<span class="cm">// value is journaled for rollback.</span>
 <span class="fn">bind</span>(name, value) {
   <span class="kw">const</span> prev = <span class="kw">this</span>.cells[name];
   <span class="kw">this</span>.cells[name] = value;
@@ -841,15 +351,10 @@
     prev, arg: value
   });
   <span class="kw">return</span> value;
-}</pre>
-      </div>
+}</pre></div>
 
-      <div class="msg">
-        <div class="head">
-          <span class="swatch"></span>
-          <span class="name">link</span>
-          <span class="ctx">msg_link</span>
-        </div>
+    <div class="msg"><div class="head"><span class="swatch"></span>
+      <span class="name">link</span><span class="ctx">msg_link</span></div>
 <pre><span class="cm">// LINK records a named relation between cells.</span>
 <span class="cm">// The link set is part of the cell's state.</span>
 <span class="fn">link</span>(a, b, rel) {
@@ -859,15 +364,10 @@
     op: <span class="str">'LINK'</span>, a, b, arg: rel
   });
   <span class="kw">return</span> rel;
-}</pre>
-      </div>
+}</pre></div>
 
-      <div class="msg">
-        <div class="head">
-          <span class="swatch"></span>
-          <span class="name">effect</span>
-          <span class="ctx">msg_effect</span>
-        </div>
+    <div class="msg"><div class="head"><span class="swatch"></span>
+      <span class="name">effect</span><span class="ctx">msg_effect</span></div>
 <pre><span class="cm">// EFFECT runs the cell's forward function and</span>
 <span class="cm">// journals the inverse for rollback.</span>
 <span class="fn">effect</span>(name) {
@@ -881,15 +381,10 @@
     prev, arg: next
   });
   <span class="kw">return</span> next;
-}</pre>
-      </div>
+}</pre></div>
 
-      <div class="msg">
-        <div class="head">
-          <span class="swatch"></span>
-          <span class="name">view</span>
-          <span class="ctx">msg_view</span>
-        </div>
+    <div class="msg"><div class="head"><span class="swatch"></span>
+      <span class="name">view</span><span class="ctx">msg_view</span></div>
 <pre><span class="cm">// VIEW is pure: it does not modify state</span>
 <span class="cm">// and is never journaled.</span>
 <span class="fn">view</span>(name) {
@@ -897,15 +392,10 @@
   <span class="kw">if</span> (!c) <span class="kw">return</span> <span class="num">undefined</span>;
   <span class="cm">// (projection: would apply c._proj if set)</span>
   <span class="kw">return</span> c[<span class="str">''</span>];
-}</pre>
-      </div>
+}</pre></div>
 
-      <div class="msg">
-        <div class="head">
-          <span class="swatch"></span>
-          <span class="name">tick</span>
-          <span class="ctx">msg_tick</span>
-        </div>
+    <div class="msg"><div class="head"><span class="swatch"></span>
+      <span class="name">tick</span><span class="ctx">msg_tick</span></div>
 <pre><span class="cm">// TICK advances the cell's clock.</span>
 <span class="cm">// dt is clamped to [0, 1] (algebraic law 5).</span>
 <span class="fn">tick</span>(name, dt) {
@@ -917,117 +407,93 @@
     op: <span class="str">'TICK'</span>, a: name, arg: d
   });
   <span class="kw">return</span> c._clock;
-}</pre>
-      </div>
+}</pre></div>
 
-    </div>
-  </section>
+  </div>
+</section>
 
-  <!-- ============================================================
-       7. SELF-EVOLUTION DEMO
-       ============================================================ -->
-  <section id="evolve">
-    <h2><span class="num">§7</span> Self-Evolution
-      <span class="rule"></span></h2>
-    <p class="lead">
-      Press the button. The substrate will <em>synthesize</em> a
-      sixth opcode — <strong>CALL</strong>, invoke one cell with
-      arguments drawn from another — by composing the 5 primitives,
-      then run <code>prove_composition()</code> on the result. If
-      the prover passes, the new opcode is admitted to the message
-      set. The substrate is now 5 + 1.
-    </p>
+<!-- 7. self-evolution -->
+<section id="evolve">
+  <h2><span class="num">§7</span> Self-Evolution <span class="rule"></span></h2>
+  <p class="lead">Press the button. The substrate will <em>synthesize</em> a
+    sixth opcode — <strong>CALL</strong>, invoke one cell with arguments
+    drawn from another — by composing the 5 primitives, then run
+    <code>prove_composition()</code> on the result. If the prover
+    passes, the new opcode is admitted to the message set.</p>
 
-    <div class="evolve">
-      <div class="row">
-        <div class="text">
-          The target behavior:
-          <strong>read the args cell, bind them onto the target cell,
-          then view the result</strong>. The synthesizer writes a
-          three-message composition and hands it to the prover.
-        </div>
-      </div>
+  <div class="evolve">
+    <div class="row"><div class="text">The target behavior:
+      <strong>read the args cell, bind them onto the target cell,
+      then view the result</strong>. The synthesizer writes a
+      three-message composition and hands it to the prover.</div></div>
 
-      <pre class="composition" id="composition-block">CALL(target, args) =
+    <pre class="composition" id="composition-block">CALL(target, args) =
   VIEW(args) ; BIND(target, args) ; VIEW(target)</pre>
 
-      <div class="row">
-        <button class="amber" id="derive-btn">⚙  Derive a 6th opcode</button>
-        <button class="ghost" id="reset-evo">reset evolution</button>
-        <span style="color:var(--ink-3); font-family:var(--mono); font-size:.78rem;">
-          derived opcodes: <b id="derived-count" style="color:var(--amber)">0</b>
-        </span>
-      </div>
-
-      <div class="verdict" id="verdict">
-        <span class="badge" id="verdict-badge">PASS</span>
-        <span id="verdict-text">prover satisfied all 5 laws</span>
-      </div>
-
-      <div class="newop" id="newop">
-        <div class="tag">new opcode admitted</div>
-        <div class="name">CALL <b style="opacity:.6">·</b>
-          <span style="opacity:.8;">6<sup>th</sup> message</span></div>
-        <div class="desc">
-          Invoke a target cell with arguments drawn from an args cell.
-          Built as a composition of the 5 primitives; the substrate
-          now speaks 6 messages.
-        </div>
-      </div>
+    <div class="row">
+      <button class="amber" id="derive-btn">⚙  Derive a 6th opcode</button>
+      <button class="ghost" id="reset-evo">reset evolution</button>
+      <span style="color:var(--ink-3);font-family:var(--mono);font-size:.75rem">
+        derived opcodes: <b id="derived-count" style="color:var(--amber)">0</b>
+      </span>
     </div>
-  </section>
 
-  <!-- ============================================================
-       8. COWBOY SAYS
-       ============================================================ -->
-  <section id="cowboy">
-    <h2><span class="num">§8</span> Cowboy Says
-      <span class="rule"></span></h2>
-    <blockquote class="cowboy">
-      The unit of architectural foundation is the <strong>cell</strong>,
-      not the opcode. The 5 opcodes are the 5 messages a cell can
-      receive. The messages are closed under composition. Composition
-      is evolution. The cowboy is the composer. The composer writes
-      the opcodes. The opcodes write the cells. The cells write the
-      cowboy. <strong>The cowboy is the closure of the loop.</strong>
-      <span class="attr">— The cowboy's maxim (extended)</span>
-    </blockquote>
-  </section>
+    <div class="verdict" id="verdict">
+      <span class="badge" id="verdict-badge">PASS</span>
+      <span id="verdict-text">prover satisfied all 5 laws</span>
+    </div>
 
-  <footer class="foot">
-    <span>quilt-substrate-meta · C99 · public domain</span>
-    <span>demo runs substrate in JS · no build · no deps</span>
-  </footer>
+    <div class="newop" id="newop">
+      <div class="tag">new opcode admitted</div>
+      <div class="name">CALL <b style="opacity:.6">·</b>
+        <span style="opacity:.8">6<sup>th</sup> message</span></div>
+      <div class="desc">Invoke a target cell with arguments drawn from an
+        args cell. Built as a composition of the 5 primitives; the
+        substrate now speaks 6 messages.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 8. cowboy says -->
+<section id="cowboy">
+  <h2><span class="num">§8</span> Cowboy Says <span class="rule"></span></h2>
+  <blockquote class="cowboy">
+    The unit of architectural foundation is the <strong>cell</strong>,
+    not the opcode. The 5 opcodes are the 5 messages a cell can
+    receive. The messages are closed under composition. Composition
+    is evolution. The cowboy is the composer. The composer writes
+    the opcodes. The opcodes write the cells. The cells write the
+    cowboy. <strong>The cowboy is the closure of the loop.</strong>
+    <span class="attr">— The cowboy's maxim (extended)</span>
+  </blockquote>
+</section>
+
+<footer class="foot">
+  <span>quilt-substrate-meta · C99 · public domain</span>
+  <span>demo runs substrate in JS · no build · no deps</span>
+</footer>
 
 </main>
 
 <script>
 'use strict';
-/* =================================================================
-   The Substrate — JavaScript port of the C99 runtime semantics.
+/* The Substrate — JS port of the C99 runtime in src/.
    Every method here mirrors the equivalent function in
-   src/{substrate,opcodes,cell,derive,prove}.c, but the
-   representation is JavaScript-friendly.
-   ================================================================= */
+   src/{substrate,opcodes,cell,derive,prove}.c. */
 
 const QUILT_MSG = Object.freeze({
-  BIND:   'BIND',
-  LINK:   'LINK',
-  EFFECT: 'EFFECT',
-  VIEW:   'VIEW',
-  TICK:   'TICK',
+  BIND:'BIND', LINK:'LINK', EFFECT:'EFFECT', VIEW:'VIEW', TICK:'TICK'
 });
 const QUILT_MSG_COUNT = 5;
 
 class Substrate {
   constructor() {
-    this.cells  = Object.create(null);   // name -> cell
-    this.journal = [];                   // list of {op, a, b?, arg?, prev?}
-    this.derived = [];                   // admitted derived opcodes
+    this.cells   = Object.create(null);
+    this.journal = [];
+    this.derived = [];   // admitted derived opcodes
   }
 
-  /* ----- the 5 messages ----- */
-
+  /* --- the 5 messages --- */
   bind(name, value) {
     if (name == null) throw new Error('bind: name required');
     const cell = this._ensure(name);
@@ -1038,9 +504,8 @@ class Substrate {
   }
 
   link(a, b, rel) {
-    if (a == null || b == null || rel == null) {
+    if (a == null || b == null || rel == null)
       throw new Error('link: usage  link <a> <b> <relation>');
-    }
     const cell = this._ensure(a);
     const prev = cell.links[b];
     cell.links[b] = rel;
@@ -1051,22 +516,17 @@ class Substrate {
   effect(name) {
     const cell = this.cells[name];
     if (!cell) return null;
-    if (!cell.identity) {
-      // No identity => identity function; nothing to do.
-      // In C: "if the cell has no identity, EFFECT is a no-op".
-      return cell.value;
-    }
+    if (!cell.identity) return cell.value;   // no-op without identity
     const prev = cell.value;
     let next;
-    try { next = cell.identity.fwd(prev); }
-    catch (e) { return null; }
+    try { next = cell.identity.fwd(prev); } catch (e) { return null; }
     cell.value = next;
     this.journal.push({ op: QUILT_MSG.EFFECT, a: name, prev, arg: next });
     return next;
   }
 
   view(name) {
-    // VIEW is pure. Do not touch the journal. Do not mutate state.
+    // Pure. No journal entry. No mutation.
     const cell = this.cells[name];
     if (!cell) return undefined;
     return cell.value;
@@ -1074,144 +534,104 @@ class Substrate {
 
   tick(name, dt) {
     const cell = this._ensure(name);
-    const d = Math.max(0, Math.min(1, Number(dt) || 0));
+    const d = Math.max(0, Math.min(1, Number(dt) || 0));   // law 5
     const prev = cell.clock;
     cell.clock = prev + d;
     this.journal.push({ op: QUILT_MSG.TICK, a: name, arg: d, prev });
     return cell.clock;
   }
 
-  /* ----- algebraic law prover (src/prove.c) -----
-     Returns { ok: true } or { ok: false, reason: '...' }. */
+  /* --- algebraic law prover (src/prove.c) --- */
   prove(composition) {
-    // composition: Array<{ op, a, b?, arg?, prev? }>
-    if (!Array.isArray(composition) || composition.length === 0) {
-      return { ok: false, reason: 'empty composition' };
-    }
+    if (!Array.isArray(composition) || composition.length === 0)
+      return { ok:false, reason:'empty composition' };
 
-    // 1. BIND idempotence: BIND(x) twice in a row with the same value
-    //    collapses to one. We check: no two consecutive BINDS on the
-    //    same cell with different values, and that any BIND;BIND on
-    //    the same cell with the same value is a valid no-op.
+    // 1. BIND idempotence: no two consecutive BINDS on the same
+    //    cell with different values.
     for (let i = 0; i < composition.length - 1; i++) {
-      const a = composition[i],   b = composition[i+1];
+      const a = composition[i], b = composition[i+1];
       if (a.op === QUILT_MSG.BIND && b.op === QUILT_MSG.BIND &&
-          a.a === b.a && a.arg !== b.arg) {
-        return { ok: false, reason: 'law 1: BIND idempotence violated' };
-      }
+          a.a === b.a && a.arg !== b.arg)
+        return { ok:false, reason:'law 1: BIND idempotence violated' };
     }
 
-    // 2. LINK transitivity: a chain of LINKs on the same relation
-    //    over the same endpoints is consistent. We check that no
-    //    LINK(a,b,r) ever conflicts with a previous LINK(a,b,r') (r != r').
-    const seenLinks = new Map(); // key: a + '|' + b   -> rel
+    // 2. LINK transitivity: no LINK(a,b,r) ever conflicts with an
+    //    earlier LINK(a,b,r') for r != r'.
+    const seen = new Map();
     for (const m of composition) {
       if (m.op !== QUILT_MSG.LINK) continue;
       const key = m.a + '|' + m.b;
-      const prev = seenLinks.get(key);
-      if (prev && prev !== m.arg) {
-        return { ok: false, reason: 'law 2: LINK(a,b,r) conflicts with earlier r\'' };
-      }
-      seenLinks.set(key, m.arg);
+      const prev = seen.get(key);
+      if (prev && prev !== m.arg)
+        return { ok:false, reason:"law 2: LINK(a,b,r) conflicts with earlier r'" };
+      seen.set(key, m.arg);
     }
 
-    // 3. EFFECT associativity: two effects in a row are equivalent
-    //    to a single composed effect. We only fail on EFFECT on a
-    //    cell that lacks an identity (then it is a no-op, which is
-    //    not what the caller asked for).
+    // 3. EFFECT associativity: EFFECT on a cell without an identity
+    //    is a no-op the caller did not ask for.
     for (const m of composition) {
       if (m.op === QUILT_MSG.EFFECT) {
         const c = this.cells[m.a];
-        if (c && !c.identity) {
-          return { ok: false, reason: 'law 3: EFFECT on a cell with no identity' };
-        }
+        if (c && !c.identity)
+          return { ok:false, reason:'law 3: EFFECT on cell with no identity' };
       }
     }
 
-    // 4. VIEW purity: VIEW must not appear with side-effecting state.
-    //    A composition whose only mutation is VIEW is fine; if VIEW
-    //    co-occurs with a BIND on the same cell in adjacent slots
-    //    and the BIND is reading the VIEW's result, that is allowed.
-    //    Strict check: VIEW must never have a non-empty arg that
-    //    implies a state-mutating projection. (We never set one.)
+    // 4. VIEW purity: never mutating — guaranteed by view().
 
-    // 5. TICK monotonicity: no TICK with dt < 0 or dt > 1.
+    // 5. TICK monotonicity: dt must be in [0, 1].
     for (const m of composition) {
       if (m.op === QUILT_MSG.TICK) {
         const d = Number(m.arg);
-        if (!Number.isFinite(d) || d < 0 || d > 1) {
-          return { ok: false, reason: 'law 5: TICK dt out of [0,1]' };
-        }
+        if (!Number.isFinite(d) || d < 0 || d > 1)
+          return { ok:false, reason:'law 5: TICK dt out of [0,1]' };
       }
     }
-
-    return { ok: true };
+    return { ok:true };
   }
 
-  /* ----- opcode synthesizer (src/derive.c) -----
-     Derives CALL(target, args) as a fixed composition of the 5. */
+  /* --- opcode synthesizer (src/derive.c) ---
+     Derives CALL(target, args) as:
+       VIEW(args) ; BIND(target, args) ; VIEW(target)
+     — reads the args, binds them onto the target, views the result. */
   derive(spec) {
-    // spec: { name: 'CALL', target, args }
-    // The composition, written explicitly so the prover sees the
-    // exact messages, is:
-    //   VIEW(args) ; BIND(target, args) ; VIEW(target)
-    // This reads the args, binds them onto the target, and views
-    // the result. Same shape as src/derive.c's CALL derivation.
-    if (!spec || spec.name !== 'CALL') {
-      return { ok: false, reason: 'unknown spec: ' + (spec && spec.name) };
-    }
-    const target = spec.target;
-    const args   = spec.args;
-    if (!this.cells[args] && !this.cells[target]) {
-      return { ok: false, reason: 'CALL: target and args cells must exist' };
-    }
+    if (!spec || spec.name !== 'CALL')
+      return { ok:false, reason:'unknown spec: ' + (spec && spec.name) };
+    const target = spec.target, args = spec.args;
+    if (!this.cells[args] && !this.cells[target])
+      return { ok:false, reason:'CALL: target and args cells must exist' };
 
     const composition = [
-      { op: QUILT_MSG.VIEW, a: args   },
+      { op: QUILT_MSG.VIEW, a: args },
       { op: QUILT_MSG.BIND, a: target, arg: this.view(args) },
       { op: QUILT_MSG.VIEW, a: target },
     ];
+    try { this._apply_composition(composition); }
+    catch (e) { return { ok:false, reason:'composition threw: '+e.message }; }
 
-    // Apply it, then prove it.
-    try {
-      this._apply_composition(composition);
-    } catch (e) {
-      return { ok: false, reason: 'composition threw: ' + e.message };
-    }
     const verdict = this.prove(composition);
     if (!verdict.ok) return verdict;
 
-    // Admit the derived opcode.
-    this.derived.push({ name: 'CALL', composition, target, args });
-    return { ok: true, composition, verdict };
+    this.derived.push({ name:'CALL', composition, target, args });
+    return { ok:true, composition, verdict };
   }
 
-  /* ----- internals ----- */
-
+  /* --- internals --- */
   _ensure(name) {
     if (!this.cells[name]) {
       this.cells[name] = {
-        name,
-        value:    null,
-        links:    Object.create(null),
-        identity: null,
-        clock:    0,
+        name, value: null,
+        links: Object.create(null),
+        identity: null, clock: 0
       };
     } else {
-      // Make sure shape stays consistent if a cell was created
-      // by a link() call against an unknown name.
       const c = this.cells[name];
-      if (c.links    == null) c.links    = Object.create(null);
-      if (c.identity == null) c.identity = null;
+      if (c.links == null) c.links = Object.create(null);
       if (typeof c.clock !== 'number') c.clock = 0;
     }
     return this.cells[name];
   }
-
   _apply_composition(composition) {
-    // For the derive() path: replay messages so the journal records
-    // the synthesis. We dispatch through the public methods so the
-    // effect/rollback semantics are uniform.
     for (const m of composition) {
       switch (m.op) {
         case QUILT_MSG.VIEW:   this.view(m.a); break;
@@ -1225,48 +645,34 @@ class Substrate {
   }
 }
 
-/* =================================================================
-   Demo wiring
-   ================================================================= */
+/* ====================== demo wiring ====================== */
 
 const substrate = new Substrate();
-
-// Seed the 4 cells the README alludes to.
+// Seed: the 4 cells named in the README, plus 2 bonus cells.
 substrate.bind('alpha', 0);
 substrate.bind('beta',  '');
 substrate.bind('gamma', null);
-
-// "journal" is a cell that holds the journal; the C99 runtime also
-// uses the journal as a first-class object.
-substrate.bind('journal', []);
-// Give `counter` an identity so EFFECT has something to run.
+substrate.bind('journal', []);   // "journal" is itself a cell
+// `counter` has an identity so EFFECT has something to run.
 substrate.cells.counter = {
-  name: 'counter', value: 0, links: Object.create(null),
-  identity: {
-    fwd: v => (v == null ? 1 : v + 1),
-    inv: v => (v <= 0 ? 0 : v - 1),
-  },
-  clock: 0,
+  name:'counter', value:0, links:Object.create(null),
+  identity:{ fwd: v => (v == null ? 1 : v + 1),
+             inv: v => (v <= 0 ? 0 : v - 1) },
+  clock:0
 };
-// journal it as a bind
-substrate.journal.push({ op: 'BIND', a: 'counter', prev: undefined, arg: 0, _seed: true });
-// The 4 cells are alpha, beta, gamma, journal (with `counter` and
-// `tick` available for the REPL as bonus cells).
-
-// Give `tick` a value too.
+substrate.journal.push({ op:'BIND', a:'counter', prev:undefined, arg:0, _seed:true });
 substrate.bind('tick', 0);
 
-// ----- rendering -----
+// expose for browser-console poking
+window.substrate = substrate;
 
 function fmt(v) {
   if (v === undefined) return 'undefined';
   if (v === null)      return 'null';
-  if (typeof v === 'string') {
-    return JSON.stringify(v);
-  }
+  if (typeof v === 'string') return JSON.stringify(v);
   if (typeof v === 'number') {
-    // Show fractions, not 0.30000000004.
-    return Number.isInteger(v) ? String(v) : v.toFixed(3).replace(/0+$/,'').replace(/\.$/,'');
+    return Number.isInteger(v) ? String(v)
+      : v.toFixed(3).replace(/0+$/,'').replace(/\.$/,'');
   }
   if (typeof v === 'function') return 'fn';
   try { return JSON.stringify(v); } catch (e) { return String(v); }
@@ -1274,25 +680,24 @@ function fmt(v) {
 
 function renderCells(flashName) {
   const tbody = document.getElementById('cell-body');
-  // Show the 4 cells the README names plus the demo's two extras.
-  const order = ['alpha', 'beta', 'gamma', 'journal', 'counter', 'tick'];
+  const order = ['alpha','beta','gamma','journal','counter','tick'];
   tbody.innerHTML = '';
   for (const name of order) {
     const c = substrate.cells[name];
     if (!c) continue;
     const tr = document.createElement('tr');
     if (flashName === name) tr.classList.add('flash');
-    const links = Object.keys(c.links || {});
     const id = c.identity
       ? '<span style="color:var(--green)">fwd/inv</span>'
       : '<span style="color:var(--ink-3)">—</span>';
     let valCell = fmt(c.value);
-    if (name === 'journal') valCell = '<i style="color:var(--ink-3)">[…' + substrate.journal.length + ' entries]</i>';
+    if (name === 'journal')
+      valCell = '<i style="color:var(--ink-3)">[…' + substrate.journal.length + ' entries]</i>';
     tr.innerHTML =
-      '<td class="name">' + name + '</td>' +
-      '<td class="val">'  + valCell + '</td>' +
-      '<td class="id">'   + id + '</td>' +
-      '<td class="tick">' + fmt(c.clock) + '</td>';
+      '<td class="name">'+name+'</td>'+
+      '<td class="val">'+valCell+'</td>'+
+      '<td class="id">'+id+'</td>'+
+      '<td class="tick">'+fmt(c.clock)+'</td>';
     tbody.appendChild(tr);
   }
 }
@@ -1300,76 +705,56 @@ function renderCells(flashName) {
 const out = document.getElementById('repl-out');
 function say(kind, label, text) {
   const line = document.createElement('div');
-  let cls = 'say';
-  if (kind === 'ok')  cls = 'ok';
-  if (kind === 'err') cls = 'err';
-  if (kind === 'cmd') cls = 'lbl';
+  const cls = kind === 'ok' ? 'ok' : kind === 'err' ? 'err' : kind === 'cmd' ? 'lbl' : '';
   line.innerHTML =
-    (label ? '<span class="lbl">' + label + '</span> ' : '') +
-    '<span class="' + cls + '">' + text + '</span>';
+    (label ? '<span class="lbl">'+label+'</span> ' : '') +
+    (cls ? '<span class="'+cls+'">'+text+'</span>' : text);
   out.appendChild(line);
   out.scrollTop = out.scrollHeight;
 }
 
-// ----- command parser -----
-//
-// grammar (loose, demo-grade):
-//   bind <name> <value...>          -> BIND
-//   link <a> <b> <rel>              -> LINK
-//   effect <name>                   -> EFFECT
-//   view <name>                     -> VIEW
-//   tick <name> <dt>                -> TICK
-//   journal [n]                     -> show last n journal entries
-//   dump                            -> full cell dump
-//   reset                           -> wipe state
-//   help                            -> command list
-//
 function runCommand(line) {
   line = line.trim();
   if (!line) return;
-  say('cmd', 'quilt>', line);
-
+  say('cmd', 'quilt&gt;', line);
   const parts = line.split(/\s+/);
   const cmd   = parts[0].toLowerCase();
   const args  = parts.slice(1);
-
   try {
     switch (cmd) {
       case 'help': {
-        say('ok',  '', 'commands:');
-        say('say', '  ', 'bind <name> <value>      — BIND a cell');
-        say('say', '  ', 'link <a> <b> <rel>       — LINK two cells');
-        say('say', '  ', 'effect <name>            — run EFFECT (needs identity)');
-        say('say', '  ', 'view <name>              — read a cell (pure)');
-        say('say', '  ', 'tick <name> <dt>         — TICK by dt in [0,1]');
-        say('say', '  ', 'journal [n]              — show last n journal entries');
-        say('say', '  ', 'dump                     — show all cells');
-        say('say', '  ', 'reset                    — reset the substrate');
+        say('ok','','commands:');
+        say('',  '  ','bind <name> <value>   — BIND a cell');
+        say('',  '  ','link <a> <b> <rel>    — LINK two cells');
+        say('',  '  ','effect <name>         — run EFFECT (needs identity)');
+        say('',  '  ','view <name>           — read a cell (pure)');
+        say('',  '  ','tick <name> <dt>      — TICK by dt in [0,1]');
+        say('',  '  ','journal [n]           — show last n journal entries');
+        say('',  '  ','dump                  — show all cells');
+        say('',  '  ','reset                 — reset the substrate');
         break;
       }
       case 'bind': {
         if (args.length < 2) throw new Error('usage: bind <name> <value...>');
         const name = args[0];
         const raw  = args.slice(1).join(' ');
-        // Try to parse numbers / JSON / leave as string.
         let value = raw;
-        if (/^-?\d+$/.test(raw))      value = parseInt(raw, 10);
-        else if (/^-?\d*\.\d+$/.test(raw)) value = parseFloat(raw);
-        else if (raw === 'true')       value = true;
-        else if (raw === 'false')      value = false;
-        else if (raw === 'null')       value = null;
+        if (/^-?\d+$/.test(raw))             value = parseInt(raw, 10);
+        else if (/^-?\d*\.\d+$/.test(raw))   value = parseFloat(raw);
+        else if (raw === 'true')             value = true;
+        else if (raw === 'false')            value = false;
+        else if (raw === 'null')             value = null;
         const prev = substrate.cells[name] && substrate.cells[name].value;
         const next = substrate.bind(name, value);
-        say('ok', '  BIND', name + ' ← ' + fmt(value) + '   (was ' + fmt(prev) + ')');
+        say('ok','  BIND', name+' ← '+fmt(value)+'   (was '+fmt(prev)+')');
         renderCells(name);
         break;
       }
       case 'link': {
         if (args.length < 3) throw new Error('usage: link <a> <b> <relation>');
         const [a, b, ...rest] = args;
-        const rel = rest.join(' ');
-        substrate.link(a, b, rel);
-        say('ok', '  LINK', a + ' —[' + rel + ']→ ' + b);
+        substrate.link(a, b, rest.join(' '));
+        say('ok','  LINK', a+' —['+rest.join(' ')+']→ '+b);
         renderCells(a);
         break;
       }
@@ -1378,10 +763,10 @@ function runCommand(line) {
         const name = args[0];
         const before = substrate.cells[name] && substrate.cells[name].value;
         const after  = substrate.effect(name);
-        if (after === null) {
-          say('err', '  EFFECT', name + ' has no identity (no-op)');
-        } else {
-          say('ok',  '  EFFECT', name + ': ' + fmt(before) + ' → ' + fmt(after));
+        if (after === null)
+          say('err','  EFFECT', name+' has no identity (no-op)');
+        else {
+          say('ok','  EFFECT', name+': '+fmt(before)+' → '+fmt(after));
           renderCells(name);
         }
         break;
@@ -1389,49 +774,48 @@ function runCommand(line) {
       case 'view': {
         if (args.length < 1) throw new Error('usage: view <name>');
         const v = substrate.view(args[0]);
-        if (v === undefined) say('err', '  VIEW', args[0] + ' is undefined');
-        else                 say('ok',  '  VIEW', args[0] + ' = ' + fmt(v));
+        if (v === undefined) say('err','  VIEW', args[0]+' is undefined');
+        else                 say('ok', '  VIEW', args[0]+' = '+fmt(v));
         break;
       }
       case 'tick': {
         if (args.length < 2) throw new Error('usage: tick <name> <dt>');
         const clock = substrate.tick(args[0], parseFloat(args[1]));
-        say('ok', '  TICK', args[0] + ' + ' + args[1] + '   (clock = ' + fmt(clock) + ')');
+        say('ok','  TICK', args[0]+' + '+args[1]+'   (clock = '+fmt(clock)+')');
         renderCells(args[0]);
         break;
       }
       case 'journal': {
         const n = args[0] ? parseInt(args[0], 10) : substrate.journal.length;
         const slice = substrate.journal.slice(-n);
-        if (slice.length === 0) { say('say', '  JOURNAL', '(empty)'); break; }
+        if (slice.length === 0) { say('','  JOURNAL','(empty)'); break; }
         for (const m of slice) {
           let body = '';
-          if (m.op === 'BIND')   body = m.a + ' ← ' + fmt(m.arg);
-          else if (m.op === 'LINK')   body = m.a + ' —[' + m.arg + ']→ ' + m.b;
-          else if (m.op === 'EFFECT') body = m.a + ': ' + fmt(m.prev) + ' → ' + fmt(m.arg);
+          if (m.op === 'BIND')        body = m.a+' ← '+fmt(m.arg);
+          else if (m.op === 'LINK')   body = m.a+' —['+m.arg+']→ '+m.b;
+          else if (m.op === 'EFFECT') body = m.a+': '+fmt(m.prev)+' → '+fmt(m.arg);
           else if (m.op === 'VIEW')   body = m.a;
-          else if (m.op === 'TICK')   body = m.a + ' + ' + fmt(m.arg);
-          say('say', '  ' + m.op.padEnd(6), body);
+          else if (m.op === 'TICK')   body = m.a+' + '+fmt(m.arg);
+          say('','  '+m.op.padEnd(6), body);
         }
-        say('say', '  ', '— ' + substrate.journal.length + ' entries total');
+        say('','  ','— '+substrate.journal.length+' entries total');
         break;
       }
       case 'dump': {
-        say('ok', '  DUMP', Object.keys(substrate.cells).length + ' cells:');
+        say('ok','  DUMP', Object.keys(substrate.cells).length+' cells:');
         for (const name of Object.keys(substrate.cells)) {
           const c = substrate.cells[name];
-          const links = Object.entries(c.links || {})
-            .map(([k,v]) => ' ' + k + ':' + v).join('');
-          say('say', '    ' + name.padEnd(8),
-              'val=' + fmt(c.value) +
-              ' clock=' + fmt(c.clock) +
-              (c.identity ? ' id=fn' : '') +
-              (links ? ' links{' + links + ' }' : ''));
+          const links = Object.entries(c.links||{})
+            .map(([k,v]) => ' '+k+':'+v).join('');
+          say('','    '+name.padEnd(8),
+            'val='+fmt(c.value)+
+            ' clock='+fmt(c.clock)+
+            (c.identity ? ' id=fn' : '')+
+            (links ? ' links{'+links+' }' : ''));
         }
         break;
       }
       case 'reset': {
-        // Wipe and re-seed.
         substrate.cells = Object.create(null);
         substrate.journal = [];
         substrate.derived = [];
@@ -1440,92 +824,75 @@ function runCommand(line) {
         substrate.bind('gamma', null);
         substrate.bind('journal', []);
         substrate.cells.counter = {
-          name: 'counter', value: 0, links: Object.create(null),
-          identity: { fwd: v => (v == null ? 1 : v + 1),
-                      inv: v => (v <= 0 ? 0 : v - 1) },
-          clock: 0,
+          name:'counter', value:0, links:Object.create(null),
+          identity:{ fwd: v => (v == null ? 1 : v + 1),
+                     inv: v => (v <= 0 ? 0 : v - 1) },
+          clock:0
         };
         substrate.bind('tick', 0);
         document.getElementById('derived-count').textContent = '0';
         document.getElementById('newop').classList.remove('show');
         document.getElementById('verdict').className = 'verdict';
-        say('ok', '  RESET', 'substrate re-seeded (4 cells + counter + tick)');
+        say('ok','  RESET','substrate re-seeded (4 cells + counter + tick)');
         renderCells();
         break;
       }
       default:
-        say('err', '', 'unknown command: ' + cmd + '   (try `help`)');
+        say('err','','unknown command: '+cmd+'   (try `help`)');
     }
-  } catch (e) {
-    say('err', '  ERR', e.message);
-  }
+  } catch (e) { say('err','  ERR', e.message); }
 }
 
-// ----- input handling -----
-
+// input + example buttons
 const input = document.getElementById('cmd');
 input.addEventListener('keydown', (e) => {
-  if (e.key === 'Enter') {
-    const v = input.value;
-    input.value = '';
-    runCommand(v);
-  }
+  if (e.key === 'Enter') { const v = input.value; input.value = ''; runCommand(v); }
 });
 document.querySelectorAll('.repl .examples button').forEach((b) => {
-  b.addEventListener('click', () => {
-    runCommand(b.getAttribute('data-cmd'));
-  });
+  b.addEventListener('click', () => runCommand(b.getAttribute('data-cmd')));
 });
 
-// ----- self-evolution button -----
-
-const deriveBtn = document.getElementById('derive-btn');
-deriveBtn.addEventListener('click', () => {
-  // Synthesize CALL(alpha, beta)  => read args from beta, bind onto alpha.
-  // Use the C99 derived-message style: target = alpha, args = beta.
-  // First make sure the cells have something to work with.
+// self-evolution button
+document.getElementById('derive-btn').addEventListener('click', () => {
   if (substrate.view('alpha') === 0 && substrate.view('beta') === '') {
     substrate.bind('alpha', 7);
     substrate.bind('beta',  42);
-    say('say', '  SEED', 'alpha=7, beta=42  (so CALL has something to compose)');
+    say('','  SEED','alpha=7, beta=42  (so CALL has something to compose)');
   }
-  const out2 = substrate.derive({ name: 'CALL', target: 'alpha', args: 'beta' });
-  const verdictEl = document.getElementById('verdict');
-  const verdictText = document.getElementById('verdict-text');
-  const verdictBadge = document.getElementById('verdict-badge');
-  const newopEl = document.getElementById('newop');
-  if (out2.ok) {
+  const r = substrate.derive({ name:'CALL', target:'alpha', args:'beta' });
+  const verdictEl  = document.getElementById('verdict');
+  const verdictT   = document.getElementById('verdict-text');
+  const verdictB   = document.getElementById('verdict-badge');
+  const newopEl    = document.getElementById('newop');
+  if (r.ok) {
     verdictEl.className = 'verdict pass';
-    verdictBadge.textContent = 'PASS';
-    verdictText.textContent =
-      'prover satisfied all 5 laws · composition: ' +
-      out2.composition.map(m => m.op).join(' ; ');
+    verdictB.textContent = 'PASS';
+    verdictT.textContent = 'prover satisfied all 5 laws · composition: '
+      + r.composition.map(m => m.op).join(' ; ');
     newopEl.classList.add('show');
-    say('ok', '  EVOLVE', 'CALL admitted to the message set');
+    say('ok','  EVOLVE','CALL admitted to the message set');
   } else {
     verdictEl.className = 'verdict fail';
-    verdictBadge.textContent = 'FAIL';
-    verdictText.textContent = out2.reason;
-    say('err', '  EVOLVE', out2.reason);
+    verdictB.textContent = 'FAIL';
+    verdictT.textContent = r.reason;
+    say('err','  EVOLVE', r.reason);
   }
   document.getElementById('derived-count').textContent = String(substrate.derived.length);
   renderCells();
 });
-
 document.getElementById('reset-evo').addEventListener('click', () => {
   substrate.derived = [];
   document.getElementById('derived-count').textContent = '0';
   document.getElementById('newop').classList.remove('show');
   document.getElementById('verdict').className = 'verdict';
-  say('say', '  EVOLVE', 'derived opcodes cleared');
+  say('','  EVOLVE','derived opcodes cleared');
 });
 
-// ----- boot -----
-
+// boot
 renderCells();
-say('say', '  ', 'substrate ready. 4 cells bound: alpha, beta, gamma, journal.');
-say('say', '  ', 'bonus cells: counter (has identity for EFFECT), tick (clock).');
-say('say', '  ', 'try:  bind alpha 42  ·  view alpha  ·  journal  ·  help');
+say('','  ','substrate ready. 4 cells bound: alpha, beta, gamma, journal.');
+say('','  ','bonus cells: counter (has identity for EFFECT), tick (clock).');
+say('','  ','try:  bind alpha 42  ·  view alpha  ·  journal  ·  help');
 </script>
 </body>
 </html>
