@@ -48,6 +48,14 @@ make repl      # builds an interactive 5-letter command shell (apps/repl.c)
 ./apps/repl
 ```
 
+**Prefer to try it in the browser first?** The same substrate
+is ported to JavaScript and runs in the [Quilt web ecosystem](https://github.com/SuperInstance/quilt-ecosystem-web).
+Open [/repl/](https://github.com/SuperInstance/quilt-ecosystem-web/tree/main/repl) for the
+browser REPL with time-travel, or [/academy/](https://github.com/SuperInstance/quilt-ecosystem-web/tree/main/academy)
+for the 7 interactive lessons. Your state saves to
+localStorage; export to saddle-bridge JSONL and drop it into
+this C99 substrate to continue.
+
 In the REPL, type `help` to see commands. Try:
 
 ```
